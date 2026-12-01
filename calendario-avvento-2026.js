@@ -8,48 +8,48 @@
             locked: "Si apre quando il film è pubblicato",
             title: "Film in arrivo",
             description: "La scheda del film verrà pubblicata qui.",
-            add: "Aggiungi il film all’app",
-            instagram: "Guarda il post su Instagram"
+            add: "Aggiungi a Episora",
+            instagram: "Commenta su Instagram"
         },
         en: {
             open: "Open the window",
             locked: "Opens when the movie is published",
             title: "Movie coming soon",
             description: "The movie details will be published here.",
-            add: "Add the movie to the app",
-            instagram: "View the Instagram post"
+            add: "Add to Episora",
+            instagram: "Comment on Instagram"
         },
         es: {
             open: "Abrir la ventana",
             locked: "Se abre al publicarse la película",
             title: "Película próximamente",
             description: "Aquí se publicarán los detalles de la película.",
-            add: "Añadir la película a la app",
-            instagram: "Ver la publicación en Instagram"
+            add: "Añadir a Episora",
+            instagram: "Comentar en Instagram"
         },
         fr: {
             open: "Ouvrir la fenêtre",
             locked: "S’ouvre à la publication du film",
             title: "Film bientôt disponible",
             description: "Les détails du film seront publiés ici.",
-            add: "Ajouter le film à l’application",
-            instagram: "Voir la publication Instagram"
+            add: "Ajouter à Episora",
+            instagram: "Commenter sur Instagram"
         },
         de: {
             open: "Fenster öffnen",
             locked: "Öffnet sich mit der Veröffentlichung des Films",
             title: "Film folgt bald",
             description: "Die Filmdetails werden hier veröffentlicht.",
-            add: "Film zur App hinzufügen",
-            instagram: "Instagram-Beitrag ansehen"
+            add: "Zu Episora hinzufügen",
+            instagram: "Auf Instagram kommentieren"
         },
         ru: {
             open: "Открыть окно",
             locked: "Откроется после публикации фильма",
             title: "Фильм скоро появится",
             description: "Информация о фильме появится здесь.",
-            add: "Добавить фильм в приложение",
-            instagram: "Смотреть публикацию в Instagram"
+            add: "Добавить в Episora",
+            instagram: "Комментировать в Instagram"
         }
     };
 
@@ -149,8 +149,17 @@
         title.id = `${detailId}-title`;
         title.textContent = day.dataset.movieTitle?.trim() || text.title;
 
-        const description = document.createElement("p");
-        description.textContent = day.dataset.movieDescription?.trim() || text.description;
+        const paragraphs = [
+            day.dataset.movieDescription?.trim(),
+            day.dataset.movieDetail?.trim(),
+            day.dataset.movieQuestion?.trim()
+        ].filter(Boolean);
+        if (paragraphs.length === 0) paragraphs.push(text.description);
+        const description = paragraphs.map((paragraph) => {
+            const element = document.createElement("p");
+            element.textContent = paragraph;
+            return element;
+        });
 
         const links = document.createElement("div");
         links.className = "day__links";
@@ -158,6 +167,7 @@
         const appUrl = safeHttpsUrl(day.dataset.appUrl);
         if (appUrl) {
             const addLink = document.createElement("a");
+            addLink.className = "day__app-link";
             addLink.href = appUrl;
             addLink.textContent = text.add;
             links.append(addLink);
@@ -174,7 +184,7 @@
         }
 
         content.setAttribute("aria-labelledby", title.id);
-        content.append(contentDate, title, description);
+        content.append(contentDate, title, ...description);
         if (links.childElementCount > 0) content.append(links);
 
         day.replaceChildren(content, door);
