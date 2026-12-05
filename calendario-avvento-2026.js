@@ -7,49 +7,37 @@
             open: "Apri la finestra",
             locked: "Si apre quando il film è pubblicato",
             title: "Film in arrivo",
-            description: "La scheda del film verrà pubblicata qui.",
-            add: "Aggiungi a Episora",
-            instagram: "Commenta su Instagram"
+            description: "La scheda del film verrà pubblicata qui."
         },
         en: {
             open: "Open the window",
             locked: "Opens when the movie is published",
             title: "Movie coming soon",
-            description: "The movie details will be published here.",
-            add: "Add to Episora",
-            instagram: "Comment on Instagram"
+            description: "The movie details will be published here."
         },
         es: {
             open: "Abrir la ventana",
             locked: "Se abre al publicarse la película",
             title: "Película próximamente",
-            description: "Aquí se publicarán los detalles de la película.",
-            add: "Añadir a Episora",
-            instagram: "Comentar en Instagram"
+            description: "Aquí se publicarán los detalles de la película."
         },
         fr: {
             open: "Ouvrir la fenêtre",
             locked: "S’ouvre à la publication du film",
             title: "Film bientôt disponible",
-            description: "Les détails du film seront publiés ici.",
-            add: "Ajouter à Episora",
-            instagram: "Commenter sur Instagram"
+            description: "Les détails du film seront publiés ici."
         },
         de: {
             open: "Fenster öffnen",
             locked: "Öffnet sich mit der Veröffentlichung des Films",
             title: "Film folgt bald",
-            description: "Die Filmdetails werden hier veröffentlicht.",
-            add: "Zu Episora hinzufügen",
-            instagram: "Auf Instagram kommentieren"
+            description: "Die Filmdetails werden hier veröffentlicht."
         },
         ru: {
             open: "Открыть окно",
             locked: "Откроется после публикации фильма",
             title: "Фильм скоро появится",
-            description: "Информация о фильме появится здесь.",
-            add: "Добавить в Episora",
-            instagram: "Комментировать в Instagram"
+            description: "Информация о фильме появится здесь."
         }
     };
 
@@ -93,6 +81,35 @@
 
         const number = date.dateTime.slice(-2).replace(/^0/, "");
         const detailId = `advent-movie-${index + 1}`;
+        let content = day.querySelector(".day__content");
+        const available = Boolean(content);
+        if (!content) {
+            content = document.createElement("div");
+            content.className = "day__content";
+            content.id = detailId;
+            content.hidden = true;
+            content.tabIndex = -1;
+
+            const title = document.createElement("h3");
+            title.id = `${detailId}-title`;
+            title.textContent = text.title;
+            const description = document.createElement("p");
+            description.textContent = text.description;
+            content.append(date.cloneNode(true), title, description);
+        } else {
+            content.id = detailId;
+            const title = content.querySelector("h3");
+            if (!title) {
+                throw new Error("Published Advent calendar day is missing its title");
+            }
+            title.id = `${detailId}-title`;
+            content.setAttribute("aria-labelledby", title.id);
+            content.prepend(date.cloneNode(true));
+            content.querySelectorAll("a[href]").forEach((link) => {
+                link.href = safeHttpsUrl(link.href);
+            });
+        }
+
         const door = document.createElement("button");
         door.className = "day__door";
         door.type = "button";
@@ -138,55 +155,6 @@
         doorLabel.className = "day__door-label";
         door.append(leftShutter, rightShutter, snow, garland, filmstrip, dayNumber, doorLabel);
 
-        const content = document.createElement("div");
-        content.className = "day__content";
-        content.id = detailId;
-        content.hidden = true;
-        content.tabIndex = -1;
-
-        const contentDate = date.cloneNode(true);
-        const title = document.createElement("h3");
-        title.id = `${detailId}-title`;
-        title.textContent = day.dataset.movieTitle?.trim() || text.title;
-
-        const paragraphs = [
-            day.dataset.movieDescription?.trim(),
-            day.dataset.movieDetail?.trim(),
-            day.dataset.movieQuestion?.trim()
-        ].filter(Boolean);
-        if (paragraphs.length === 0) paragraphs.push(text.description);
-        const description = paragraphs.map((paragraph) => {
-            const element = document.createElement("p");
-            element.textContent = paragraph;
-            return element;
-        });
-
-        const links = document.createElement("div");
-        links.className = "day__links";
-
-        const appUrl = safeHttpsUrl(day.dataset.appUrl);
-        if (appUrl) {
-            const addLink = document.createElement("a");
-            addLink.className = "day__app-link";
-            addLink.href = appUrl;
-            addLink.textContent = text.add;
-            links.append(addLink);
-        }
-
-        const instagramUrl = safeHttpsUrl(day.dataset.instagramUrl);
-        if (instagramUrl) {
-            const instagramLink = document.createElement("a");
-            instagramLink.href = instagramUrl;
-            instagramLink.textContent = text.instagram;
-            instagramLink.target = "_blank";
-            instagramLink.rel = "noopener noreferrer";
-            links.append(instagramLink);
-        }
-
-        content.setAttribute("aria-labelledby", title.id);
-        content.append(contentDate, title, ...description);
-        if (links.childElementCount > 0) content.append(links);
-
         day.replaceChildren(content, door);
 
         function openDoor(restore = false) {
@@ -215,7 +183,6 @@
             }
         });
 
-        const available = Boolean(day.dataset.movieTitle?.trim());
         if (available && openedDays.has(date.dateTime)) {
             openDoor(true);
         }
