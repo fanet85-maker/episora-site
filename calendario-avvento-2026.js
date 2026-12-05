@@ -75,14 +75,14 @@
     const doors = Array.from(calendar.querySelectorAll(".day"), (day, index) => {
         const date = day.querySelector("time");
         const teaser = day.querySelector(".locked");
-        if (!date || !teaser) {
-            throw new Error("Advent calendar day is missing its date or teaser");
+        let content = day.querySelector(".day__content");
+        const available = Boolean(content);
+        if (!date || (!available && !teaser)) {
+            throw new Error("Advent calendar day is missing its date or locked-day teaser");
         }
 
         const number = date.dateTime.slice(-2).replace(/^0/, "");
         const detailId = `advent-movie-${index + 1}`;
-        let content = day.querySelector(".day__content");
-        const available = Boolean(content);
         if (!content) {
             content = document.createElement("div");
             content.className = "day__content";
